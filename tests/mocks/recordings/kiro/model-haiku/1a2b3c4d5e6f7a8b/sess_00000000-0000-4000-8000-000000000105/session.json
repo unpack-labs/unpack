@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataModelVersion": 1,
+  "id": "sess_00000000-0000-4000-8000-000000000105",
+  "title": "Summarize README First Heading",
+  "agentMode": "vibe",
+  "workspacePaths": [
+    "/work/ana/demo/acme-shop"
+  ],
+  "rootPaths": [
+    "/work/ana/demo/acme-shop"
+  ],
+  "createdAt": "2027-01-02T11:51:54.818Z",
+  "lastModifiedAt": "2027-01-02T11:52:26.929Z",
+  "modelId": "claude-haiku-4.5",
+  "modelNamedBy": {
+    "modelId": "claude-haiku-4.5",
+    "by": "client"
+  },
+  "autopilot": true,
+  "workflowLaunch": "when-asked",
+  "contextSnapshotModelDisplay": {
+    "modelId": "claude-haiku-4.5",
+    "display": "claude-haiku-4.5"
+  },
+  "skillCatalogueContextWindow": {
+    "modelId": "claude-haiku-4.5",
+    "tokens": 200000
+  },
+  "semanticReviewEnabled": true,
+  "disableAutoCompaction": false,
+  "ftaEnabled": false,
+  "workflowsEnabled": false,
+  "codeReviewEnabled": false,
+  "sessionAwarenessEnabled": false,
+  "sessionMessagingEnabled": false,
+  "cloudSessionsEnabled": false,
+  "localSessionsEnabled": false,
+  "universalBackgroundTool": true,
+  "autoMoveToBackground": true,
+  "specPlanEnabled": false,
+  "specWorkflow": "quick",
+  "specSkipClarificationEnabled": true,
+  "memoryConfig": {
+    "mode": "disabled",
+    "reflection": false
+  },
+  "memoryConfigSource": "explicit",
+  "memoryToolProfile": "legacy",
+  "status": "idle",
+  "_meta": {
+    "kiro": {
+      "settings": {
+        "memory": {
+          "mode": "disabled",
+          "reflection": false
+        },
+        "workflows": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": false
+        },
+        "universalBackgroundTool": {
+          "enabled": true,
+          "autoMoveToBackground": true
+        },
+        "codeReview": {
+          "enabled": false
+        },
+        "sessionTools": {
+          "awareness": {
+            "enabled": false
+          },
+          "messaging": {
+            "enabled": false
+          },
+          "local": {
+            "enabled": false
+          },
+          "cloud": {
+            "enabled": false
+          }
+        }
+      },
+      "nonInteractive": true
+    }
+  }
+}

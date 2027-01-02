@@ -1,0 +1,89 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataModelVersion": 1,
+  "id": "sess_00000000-0000-4000-8000-000000000194",
+  "title": "Verify File Deletion With Rm Command",
+  "agentMode": "demo-locked",
+  "workspacePaths": [
+    "/work/ana/demo/acme-shop"
+  ],
+  "rootPaths": [
+    "/work/ana/demo/acme-shop"
+  ],
+  "createdAt": "2027-01-02T11:52:29.509Z",
+  "lastModifiedAt": "2027-01-02T11:53:01.955Z",
+  "modelId": "qwen3-coder-next",
+  "modelNamedBy": {
+    "modelId": "qwen3-coder-next",
+    "by": "client"
+  },
+  "autopilot": true,
+  "workflowLaunch": "when-asked",
+  "contextSnapshotModelDisplay": {
+    "modelId": "qwen3-coder-next",
+    "display": "qwen3-coder-next"
+  },
+  "skillCatalogueContextWindow": {
+    "modelId": "qwen3-coder-next",
+    "tokens": 256000
+  },
+  "semanticReviewEnabled": true,
+  "disableAutoCompaction": false,
+  "ftaEnabled": false,
+  "workflowsEnabled": false,
+  "codeReviewEnabled": false,
+  "sessionAwarenessEnabled": false,
+  "sessionMessagingEnabled": false,
+  "cloudSessionsEnabled": false,
+  "localSessionsEnabled": false,
+  "universalBackgroundTool": true,
+  "autoMoveToBackground": true,
+  "specPlanEnabled": false,
+  "specWorkflow": "quick",
+  "specSkipClarificationEnabled": true,
+  "memoryConfig": {
+    "mode": "disabled",
+    "reflection": false
+  },
+  "memoryConfigSource": "explicit",
+  "memoryToolProfile": "legacy",
+  "status": "idle",
+  "_meta": {
+    "kiro": {
+      "settings": {
+        "memory": {
+          "mode": "disabled",
+          "reflection": false
+        },
+        "workflows": {
+          "enabled": false
+        },
+        "goal": {
+          "enabled": false
+        },
+        "universalBackgroundTool": {
+          "enabled": true,
+          "autoMoveToBackground": true
+        },
+        "codeReview": {
+          "enabled": false
+        },
+        "sessionTools": {
+          "awareness": {
+            "enabled": false
+          },
+          "messaging": {
+            "enabled": false
+          },
+          "local": {
+            "enabled": false
+          },
+          "cloud": {
+            "enabled": false
+          }
+        }
+      },
+      "nonInteractive": true
+    }
+  }
+}
