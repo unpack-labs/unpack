@@ -2,15 +2,10 @@
 
 Copyright 2026 the Unpack contributors.
 
-The default license for this project is [AGPL-3.0-only](LICENSE).
+Unpack is licensed under [Apache-2.0](LICENSE). That covers every folder of this repository, including the server and the website. The same licence text sits in
+[`cli/`](cli/LICENSE), [`unpack_core/`](unpack_core/LICENSE) and [`packaging/`](packaging/LICENSE), so each part can be read on its own.
 
-These folders and everything in them are licensed under Apache-2.0 instead. Together they are the CLI:
+In short: anyone may run, change and share Unpack for free, also in a company, and may keep their changes private. Keep the licence and the copyright notices when you
+pass on the code, and say where you changed it. This paragraph only explains; the license text decides.
 
-- [`cli/`](cli/LICENSE)
-- [`unpack_core/`](unpack_core/LICENSE)
-- [`packaging/`](packaging/LICENSE)
-
-In short: anyone may run, change and share Unpack for free, also in a company. Whoever changes the server or the website and lets others use it over a
-network must offer them the changed source code. This paragraph only explains; the license texts decide.
-
-The names and logos of other products in the pictures belong to their owners and are not covered by these licenses.
+The names and logos of other products in the pictures belong to their owners and are not covered by this licence.

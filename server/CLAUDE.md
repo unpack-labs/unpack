@@ -1,7 +1,7 @@
 # server
 
 API and worker of Unpack: FastAPI, async SQLAlchemy, Postgres. Two processes share this code: `app/main.py` serves the API and the built website, and
-`app/jobs/worker.py` runs the jobs. AGPL-3.0-only.
+`app/jobs/worker.py` runs the jobs. Apache-2.0.
 
 ## Flow
 
