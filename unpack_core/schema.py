@@ -13,7 +13,9 @@ import re
 from typing import Any, Literal
 
 import atif
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
+
+from .usage import Usage
 
 ATIF_VERSION = "ATIF-v2.0"
 EXT = "dev.unpack"
@@ -25,7 +27,21 @@ Confidence = Literal["measured", "ai_review"]
 Verdict = Literal["real_problem", "justified", "not_enough_evidence", "not_reviewed", "wrong"]
 
 
-class Cost(BaseModel):
+class _WithUsage(BaseModel):
+    """Usage in the common format, for what `credits` can't say. Left out where there is none: a server that doesn't know the field
+    refuses an upload that names it."""
+
+    usage: Usage | None = None
+
+    @model_serializer(mode="wrap")
+    def _without_empty_usage(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        out = handler(self)
+        if out.get("usage") is None:
+            out.pop("usage", None)
+        return out
+
+
+class Cost(_WithUsage):
     """What was spent, and what that figure means. Never presented as an exact saving."""
 
     model_config = ConfigDict(extra="forbid")
@@ -89,7 +105,7 @@ class TurnNote(BaseModel):
     wrong: list[WrongResult] = Field(default_factory=list, max_length=20)
 
 
-class SessionSummary(BaseModel):
+class SessionSummary(_WithUsage):
     """Tier 2. Code decides the outcome and numbers; AI may only add the sentences."""
 
     model_config = ConfigDict(extra="forbid")

@@ -51,6 +51,7 @@ The installer fills these in. For a team server, start from [`.env.prod.example`
 | `ISSUE_MIN_SESSIONS` | In how many sessions a problem must occur before it is listed as repeated. Comparing before and after a fix needs as many. | `3` |
 | `ISSUE_MIN_SESSIONS_COSTLY` | The same for problems that cost a lot | `2` |
 | `ISSUE_COSTLY_CREDITS` | From how many credits on a problem counts as costly | `1` |
+| `ISSUE_COSTLY_TOKENS` | The same for tokens. Unset: a number of tokens never makes a problem costly | unset |
 
 ### The two AI models
 

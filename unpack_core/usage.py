@@ -5,11 +5,12 @@ Harnesses count different things, so nothing here knows one of them. The format,
 
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from .schema import Cost
+if TYPE_CHECKING:  # schema.py uses this format, so it can't be imported here at run time
+    from .schema import Cost
 
 TOKENS = "tokens"
 CREDITS = "credits"
@@ -91,7 +92,7 @@ class Usage(_Fixed):
     A harness that counts a unit but can't tell the figure lists it without an amount. A unit that isn't listed was not counted.
     """
 
-    amounts: tuple[Amount, ...] = ()
+    amounts: tuple[Amount, ...] = Field(default=(), max_length=20)
 
     @model_validator(mode="after")
     def _one_per_unit(self) -> Usage:
@@ -157,7 +158,9 @@ _OLD_BASIS: dict[str, Basis] = {"upper_limit": "at_most", "after_first_failure":
 
 
 def usage_of_cost(cost: Cost) -> Usage:
-    """The cost of a stored finding."""
+    """The cost of a finding. Its own `usage` counts where there is one."""
+    if cost.usage is not None:
+        return cost.usage
     basis = _OLD_BASIS[cost.basis]
     amounts = [Amount(unit=unit, amount=n, basis=basis) for unit, n in ((CREDITS, cost.credits), (TOKENS, cost.tokens)) if n is not None]
     return Usage(amounts=tuple(amounts) or (Amount(unit=CREDITS),))

@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from unpack_core.rules import split_rules
 from unpack_core.schema import Finding, found_by
+from unpack_core.usage import CREDITS
 
 from ..analysis import fix as fixes
 from ..analysis import llm, reanalyse
@@ -20,6 +21,7 @@ from ..analysis.compare import DONE, effect
 from ..analysis.ingest import belongs, counts
 from ..analysis.scope import about, full_name, guidance_of, local, root, root_of, touching, whole
 from ..analysis.underneath import eligible, only, shares
+from ..analysis.usage import credits, read, total, units
 from ..config import settings
 from ..db import DB
 from ..deps import IssueAccess, RepoAccess, audit, issue_member, now, repo_member, signed_in
@@ -68,19 +70,41 @@ async def repos(user: User = Depends(signed_in), db: AsyncSession = DB) -> list[
     } for r, t, n, at, i, a in rows]
 
 
+def _totals(rows: list[Session]) -> list[dict[str, Any]]:
+    """What was spent, one total for each unit. Units are never added together."""
+    usages = [read(s.usage) for s in rows]
+    out = []
+    for unit in units(usages):
+        its = [(s, a) for s, u in zip(rows, usages, strict=True) if (a := u.of(unit)) is not None]
+        rated = [(s, a) for s, a in its if s.outcome != "unknown"]
+        done = sum(s.outcome in DONE for s, _ in rated)
+        enough = len(rated) >= settings.ISSUE_MIN_SESSIONS and done and all(a.amount is not None for _, a in rated)
+        out.append({
+            **total(unit, [a for _, a in its], 3).model_dump(), "unknown": sum(a.amount is None for _, a in its),
+            "per_completed": round(sum(a.amount for _, a in rated) / done, 3) if enough else None,
+        })
+    return out
+
+
 def _figures(rows: list[Session]) -> dict[str, Any]:
     """Cost per completed task: everything that was spent, divided by the tasks that got done."""
     rated = [s for s in rows if s.outcome != "unknown"]
     done = [s for s in rated if s.outcome in DONE]
-    paid = [s for s in rated if s.credits is not None]
-    enough = len(rated) >= settings.ISSUE_MIN_SESSIONS and bool(done) and len(paid) == len(rated)
+    totals = _totals(rows)
+    in_credits = next((t for t in totals if t["unit"] == CREDITS), None)
     return {
         "sessions": len(rows), "completed": len(done), "verified": sum(s.outcome == "verified" for s in done),
-        "not_done": sum(s.outcome == "not_done" for s in rated), "outcome_unknown": len(rows) - len(rated),
-        "credits": round(sum(s.credits or 0 for s in rows), 3) if any(s.credits is not None for s in rows) else None,
-        "credits_unknown": sum(s.credits is None for s in rows),
-        "credits_per_completed": round(sum(s.credits for s in paid) / len(done), 3) if enough else None,
+        "not_done": sum(s.outcome == "not_done" for s in rated), "outcome_unknown": len(rows) - len(rated), "totals": totals,
+        "credits": None if in_credits is None or in_credits["amount"] is None else float(in_credits["amount"]),
+        "credits_unknown": in_credits["unknown"] if in_credits else 0,
+        "credits_per_completed": in_credits["per_completed"] if in_credits else None,
     }
+
+
+def _by_cost(i: Issue) -> tuple[int, list[str], list[float]]:
+    """Of two problems, the one that cost more comes first only if both are counted in the same units."""
+    spent = [a for a in read(i.usage).amounts if a.amount]  # sorted by unit
+    return (0 if spent else 1, [a.unit for a in spent], [-a.amount for a in spent])
 
 
 @router.get("/api/repos/{repo_id}")
@@ -109,7 +133,7 @@ async def one(access: RepoAccess = Depends(repo_member), db: AsyncSession = DB) 
     prs = {p.issue_id: p for p in (await db.execute(
         select(PullRequest).join(Issue, Issue.id == PullRequest.issue_id).where(Issue.repo_id == repo.id).order_by(PullRequest.id))).scalars()}
     order = {"open": 0, "fixed": 1, "ignored": 2, "wrong": 3, "gone": 4}
-    issues = sorted(issues, key=lambda i: (order[i.status], LEVELS.index(i.level), -i.sessions, -(i.credits or 0), i.id))
+    issues = sorted(issues, key=lambda i: (order[i.status], LEVELS.index(i.level), -i.sessions, _by_cost(i), i.id))
     return {
         "id": repo.public_id, "name": f"{repo.owner}/{repo.name}", "team": {"id": team.public_id, "name": team.name, "personal": team.personal_user_id is not None},
         "role": access.role, "last_30_days": _figures([s for s in rows if s.started_at > now() - timedelta(days=30)]),
@@ -233,7 +257,7 @@ async def _overview(db: AsyncSession, repo: Repo, user: User) -> dict[str, Any] 
 
 def _issue(i: Issue) -> dict[str, Any]:
     return {"id": i.public_id, "type": i.type, "title": i.title, "target": i.target, "status": i.status, "sessions": i.sessions,
-            "people": i.people, "level": i.level, "detail": i.detail, "under": _in_short(i), "credits": i.credits, "first_seen": i.first_seen, "last_seen": i.last_seen}
+            "people": i.people, "level": i.level, "detail": i.detail, "under": _in_short(i), "usage": i.usage, "credits": credits(i.usage), "first_seen": i.first_seen, "last_seen": i.last_seen}
 
 
 def _in_short(i: Issue) -> dict[str, Any] | None:
@@ -275,7 +299,7 @@ async def issue(access: IssueAccess = Depends(issue_member), db: AsyncSession = 
         # Short evidence for the team. Only the owner gets a link to the session, and nobody gets a name.
         seen.setdefault(root_of(s), {
             "at": s.started_at, "title": found.title, "detail": found.detail[:500], "review": found.verdict_reason, "found_by": found_by(found.type, found.confidence, found.check),
-            "session": s.public_id if mine else None, "yours": mine, "credits": found.cost.credits, "basis": found.cost.basis, "model": s.model,
+            "session": s.public_id if mine else None, "yours": mine, "usage": f.usage, "credits": found.cost.credits, "basis": found.cost.basis, "model": s.model,
             "worked_in": names[s.repo_id] if s.repo_id != i.repo_id else None, "agent": _who(s),
         })
     fix = (await db.execute(select(Fix).where(Fix.issue_id == i.id).order_by(Fix.id.desc()).limit(1))).scalar_one_or_none()

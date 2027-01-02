@@ -34,6 +34,18 @@
     "title": "Code changed and no tests were run",
     "turn": 1,
     "type": "untested_edit",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "not_reviewed",
     "verdict_reason": "Build ran and passed, but tooltip attribute was never added to the button element in the edit."
    },
@@ -62,6 +74,18 @@
     "title": "Part of the request was left undone without a word",
     "turn": 1,
     "type": "left_undone",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "real_problem",
     "verdict_reason": "Tooltip was requested but not added to button; agent reported only rename and color."
    }
@@ -141,6 +165,18 @@
   "tool_calls": 4,
   "tools": [],
   "turns": 1,
+  "usage": {
+   "amounts": [
+    {
+     "amount": 0.041,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "unit": "credits"
+    }
+   ]
+  },
   "versions": {
    "checks": {
     "ends_with_failing_tests": 2,

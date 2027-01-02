@@ -48,7 +48,19 @@
      "name": "ana"
     },
     "title": "t",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.041,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -86,7 +98,19 @@
      "name": "ana"
     },
     "title": "t",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.041,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -124,7 +148,19 @@
      "name": "ana"
     },
     "title": "t",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.041,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    }
   ]
  },

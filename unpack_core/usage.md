@@ -1,7 +1,8 @@
 # The format for usage, limits and harness names
 
 Harnesses count different things: one counts credits, another tokens. [`usage.py`](usage.py) defines one format for all of them, so that no other part has
-to know which harness it is looking at. The server and the website don't use it yet.
+to know which harness it is looking at. The server stores and answers in it; the website doesn't show it yet. The descriptions of the harnesses are in
+[`harnesses.py`](harnesses.py).
 
 ## Usage: what something took
 
@@ -18,6 +19,8 @@ A list of amounts, one for each unit.
 - Unknown is not zero. A sum with an unknown figure is unknown. A harness that can't tell what something took lists its unit with `null`.
 - A sum of an exact and an estimated figure is an estimate. A sum of an exact figure and an upper limit is an upper limit.
 - Amounts of different units can't be added: `Amount + Amount` raises `MixedUnits`. `Usage + Usage` adds each unit on its own and keeps them side by side.
+
+In an upload, a `SessionSummary` or a finding's `Cost` may carry a `usage` of this format. Where it does, it counts instead of `credits` and `tokens`.
 
 Figures stored before this format existed are read with `usage_of_cost` (a finding) and `usage_of_credits` (a session or a turn). Of the old bases,
 `upper_limit` is `at_most`, and `after_first_failure` is `exact`: it was measured from the log, and says which part of the session was counted.

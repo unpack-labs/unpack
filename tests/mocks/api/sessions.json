@@ -44,7 +44,19 @@
      "name": "Shop"
     },
     "title": "Custom agent",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.041,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -79,7 +91,19 @@
      "name": "Shop"
     },
     "title": "Left undone",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.041,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -114,7 +138,19 @@
      "name": "Shop"
     },
     "title": "Clean question",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.031,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -149,7 +185,19 @@
      "name": "Shop"
     },
     "title": "Check taken back",
-    "turns": 2
+    "turns": 2,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.041,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -184,7 +232,19 @@
      "name": "Shop"
     },
     "title": "False claims",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.011,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -219,7 +279,19 @@
      "name": "Shop"
     },
     "title": "Many turns",
-    "turns": 3
+    "turns": 3,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.081,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -257,7 +329,19 @@
      "name": "Shop"
     },
     "title": "Custom agent",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.041,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "agent": "kiro",
@@ -295,7 +379,19 @@
      "name": "Shop"
     },
     "title": "Custom agent",
-    "turns": 1
+    "turns": 1,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.041,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    }
   ]
  },

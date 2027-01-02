@@ -5,18 +5,30 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from pydantic import ValidationError
+
 from .schema import EXT
+from .usage import Usage
 
 HIDDEN = "[not collected]"
 _TURN = ("turn", "started_at", "ended_at", "complete", "first_step", "last_step", "context_pct", "credits", "duration_ms", "stop_reason",
-         "copied", "model")
-_STEP_EXT = ("turn", "kind", "credits_so_far", "after_rewind")
+         "copied", "model", "usage")
+_STEP_EXT = ("turn", "kind", "credits_so_far", "after_rewind", "usage")
 _RUN = ("kind", "run_id", "iteration", "started_by", "tool", "same_instructions", "right_after", "at_once")
 _ACTION_EXT = ("finished", "cancelled", "approved_by")
 
 
 def _keep(d: dict[str, Any] | None, keys: tuple[str, ...]) -> dict[str, Any]:
-    return {k: d[k] for k in keys if d and k in d}
+    return {k: d[k] for k in keys if d and k in d and (k != "usage" or _is_usage(d[k]))}
+
+
+def _is_usage(value: Any) -> bool:
+    """Figures and units only: the format refuses anything else, so no text comes along."""
+    try:
+        Usage.model_validate(value)
+    except ValidationError:
+        return False
+    return True
 
 
 def _ext(d: dict[str, Any], keys: tuple[str, ...]) -> dict[str, Any]:
@@ -48,7 +60,7 @@ def without_text(atif_text: str) -> str:
             e = (t.get("extensions") or {}).get(EXT, {})
             head = _keep(t, ("status", "start_time", "end_time", "parent_trajectory_id", "parent_reason", "parent_step_id"))
             head["agent"] = _keep(t.get("agent"), ("name", "model"))
-            head["extensions"] = {EXT: _keep(e, ("converter", "credits", "log_found", "went_well", "own_session")) | {
+            head["extensions"] = {EXT: _keep(e, ("converter", "credits", "usage", "log_found", "went_well", "own_session")) | {
                 "capture_mode": "metadata", "guidance_available": "unknown", "turns": [_keep(x, _TURN) for x in e.get("turns", [])],
             } | ({"run": _keep(e["run"], _RUN)} if e.get("run") else {})}
             r = _keep(r, ("type", "trajectory_id")) | {"trajectory": head}

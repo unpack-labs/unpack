@@ -17,6 +17,32 @@
     "id": "id-2",
     "name": "Shop",
     "personal": false
+   },
+   "usage": {
+    "2026-11-30": {
+     "amounts": [
+      {
+       "amount": 4.0,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
+    "2026-12-01": {
+     "amounts": [
+      {
+       "amount": 12.5,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    }
   }
  ],

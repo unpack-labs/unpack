@@ -181,7 +181,7 @@ class Device(Base):
     previous_access_hash = Column(String(64), nullable=True, index=True)  # still accepted until it would have expired
     previous_access_expires_at = Column(DateTime(timezone=True), nullable=True)
     last_seen = Column(DateTime(timezone=True), nullable=True)
-    credits = Column(JSONB, nullable=True)  # what its AI has cost, by day in its own time zone. NULL: it never said
+    usage = Column(JSONB(none_as_null=True), nullable=True)  # what its AI has taken, by day in its own time zone: day -> Usage. NULL: it never said
     revoked_at = Column(DateTime(timezone=True), nullable=True)
     revoked_why = Column(Text, nullable=False, default="")
     created_at = _now()
@@ -243,7 +243,7 @@ class Session(Base):
     title = Column(Private, nullable=True)
     summary = Column(Private, nullable=False)
     outcome = Column(Text, nullable=False)
-    credits = Column(Float, nullable=True)  # none: unknown
+    usage = Column(JSONB, nullable=False, default=lambda: {"amounts": []}, server_default='{"amounts": []}')  # see unpack_core/usage.py
     turns = Column(Integer, nullable=False, default=0)
     corrections = Column(Integer, nullable=False, default=0)
     tool_calls = Column(Integer, nullable=False, default=0)
@@ -291,7 +291,7 @@ class SessionFinding(Base):
     severity = Column(Text, nullable=False)
     confidence = Column(Text, nullable=False)
     verdict = Column(Text, nullable=False)
-    credits = Column(Float, nullable=True)
+    usage = Column(JSONB, nullable=False, default=lambda: {"amounts": []}, server_default='{"amounts": []}')
     group_key = Column(String(32), nullable=False)
     body = Column(Private, nullable=False)  # the whole Finding
     marked_wrong = Column(Boolean, nullable=False, default=False, server_default="false")
@@ -334,7 +334,7 @@ class Issue(Base):
     level = Column(Text, nullable=False, default="problem", server_default="problem")  # problem | habit | maybe
     detail = Column(Private, nullable=True)  # what it is made of: see group.py
     under = Column(Private, nullable=True)  # what its cases have in common: see underneath.py
-    credits = Column(Float, nullable=True)
+    usage = Column(JSONB(none_as_null=True), nullable=True)  # none: unknown
     first_seen = Column(DateTime(timezone=True), nullable=False)
     last_seen = Column(DateTime(timezone=True), nullable=False)
     created_at = _now()

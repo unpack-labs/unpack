@@ -34,6 +34,18 @@
     "title": "Code changed after the last test run",
     "turn": 2,
     "type": "untested_edit",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "wrong",
     "verdict_reason": "E7 sent a request to the running program after the change."
    }
@@ -313,6 +325,18 @@
   "tool_calls": 4,
   "tools": [],
   "turns": 2,
+  "usage": {
+   "amounts": [
+    {
+     "amount": 0.041,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "unit": "credits"
+    }
+   ]
+  },
   "versions": {
    "checks": {
     "ends_with_failing_tests": 2,

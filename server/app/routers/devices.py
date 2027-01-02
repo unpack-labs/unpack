@@ -11,7 +11,10 @@ from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from unpack_core.usage import usage_of_credits
+
 from ..analysis import llm
+from ..analysis.usage import credits, stored
 from ..config import settings
 from ..db import DB
 from ..deps import (
@@ -149,9 +152,9 @@ class Credits(Body):
 
 @router.post("/api/v1/credits", status_code=204)
 async def credits_used(body: Credits, device: Device = Depends(device_auth)) -> None:
-    """What the AI of this machine has cost in the last 30 days. Each report replaces the one before."""
+    """What the AI of this machine has cost in the last 30 days, in credits. Each report replaces the one before."""
     await rate_limit(f"credits:{device.id}", 60, 60)
-    device.credits = {day.isoformat(): used for day, used in body.days.items()}
+    device.usage = {day.isoformat(): stored(usage_of_credits(used)) for day, used in body.days.items()}
 
 
 # the approval page
@@ -224,8 +227,9 @@ async def decide(code: str, body: Decision, user: User = Depends(signed_in), db:
 
 
 def _device(d: Device, team: Team | None) -> dict[str, Any]:
+    spent = None if d.usage is None else {day: n for day, used in d.usage.items() if (n := credits(used)) is not None}
     return {
-        "id": d.public_id, "name": d.name, "os": d.os, "cli_version": d.cli_version or None, "last_seen": d.last_seen, "credits": d.credits, "added": d.created_at,
+        "id": d.public_id, "name": d.name, "os": d.os, "cli_version": d.cli_version or None, "last_seen": d.last_seen, "usage": d.usage, "credits": spent, "added": d.created_at,
         "removed": d.revoked_at, "removed_why": d.revoked_why or None,
         "team": {"id": team.public_id, "name": team.name, "personal": team.personal_user_id is not None} if team else None,
     }

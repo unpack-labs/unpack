@@ -34,6 +34,18 @@
     "title": "Code changed and no tests were run",
     "turn": 1,
     "type": "untested_edit",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "not_reviewed",
     "verdict_reason": ""
    },
@@ -62,6 +74,18 @@
     "title": "The agent said the tests pass, but no test was run in this session",
     "turn": 1,
     "type": "false_claim",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "real_problem",
     "verdict_reason": "The claim was picked out by AI and checked by code."
    },
@@ -90,6 +114,18 @@
     "title": "The agent said it changed src/rates.py, but no change to src/rates.py is recorded",
     "turn": 1,
     "type": "false_claim",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "real_problem",
     "verdict_reason": "The claim was picked out by AI and checked by code."
    }
@@ -250,6 +286,18 @@
   "tool_calls": 1,
   "tools": [],
   "turns": 1,
+  "usage": {
+   "amounts": [
+    {
+     "amount": 0.011,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "unit": "credits"
+    }
+   ]
+  },
   "versions": {
    "checks": {
     "ends_with_failing_tests": 2,

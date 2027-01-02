@@ -41,6 +41,18 @@
     "title": "A rule was broken that the agent never got, because its repository was not opened",
     "turn": 1,
     "type": "rule_broken",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "not_reviewed",
     "verdict_reason": ""
    },
@@ -76,6 +88,18 @@
     "title": "A rule was given to the agent and not followed",
     "turn": 1,
     "type": "rule_broken",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "not_reviewed",
     "verdict_reason": ""
    }
@@ -361,6 +385,18 @@
   "tool_calls": 4,
   "tools": [],
   "turns": 1,
+  "usage": {
+   "amounts": [
+    {
+     "amount": 0.041,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "unit": "credits"
+    }
+   ]
+  },
   "versions": {
    "checks": {
     "ends_with_failing_tests": 2,
