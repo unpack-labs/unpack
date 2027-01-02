@@ -31,6 +31,18 @@
     "review": "The rule forbids calling pytest directly, and it was called.",
     "session": "id-3",
     "title": "A rule was given to the agent and not followed",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "worked_in": null,
     "yours": true
    },
@@ -45,6 +57,18 @@
     "review": "The rule forbids calling pytest directly, and it was called.",
     "session": "id-10",
     "title": "A rule was given to the agent and not followed",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "worked_in": null,
     "yours": true
    },
@@ -59,6 +83,18 @@
     "review": "The rule forbids calling pytest directly, and it was called.",
     "session": "id-11",
     "title": "A rule was given to the agent and not followed",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "worked_in": null,
     "yours": true
    }
@@ -93,6 +129,7 @@
       "credits_per_completed": null,
       "failed_calls": null,
       "likely_range": null,
+      "per_completed": [],
       "sessions": 0,
       "share": null,
       "turns": null,
@@ -104,6 +141,7 @@
       "credits_per_completed": null,
       "failed_calls": null,
       "likely_range": null,
+      "per_completed": [],
       "sessions": 0,
       "share": null,
       "turns": null,
@@ -165,7 +203,8 @@
    "read": 3,
    "repeated": 2,
    "unclear": 0
-  }
+  },
+  "usage": null
  },
  "path": "/api/issues/id-13"
 }

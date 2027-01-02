@@ -19,6 +19,18 @@
      }
     ],
     "sessions": 3,
+    "totals": [
+     {
+      "amount": 0.123,
+      "basis": "exact",
+      "cached": null,
+      "input": null,
+      "output": null,
+      "per_completed": 0.041,
+      "unit": "credits",
+      "unknown": 0
+     }
+    ],
     "verified": 3,
     "with_problems": 3
    },
@@ -40,6 +52,18 @@
      }
     ],
     "sessions": 5,
+    "totals": [
+     {
+      "amount": 0.205,
+      "basis": "exact",
+      "cached": null,
+      "input": null,
+      "output": null,
+      "per_completed": 0.051,
+      "unit": "credits",
+      "unknown": 0
+     }
+    ],
     "verified": 0,
     "with_problems": 3
    }
@@ -171,7 +195,19 @@
     "target": "",
     "title": "The same failing command is run again and again",
     "type": "repeated_failure",
-    "under": null
+    "under": null,
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.06,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    }
    },
    {
     "credits": null,
@@ -208,7 +244,8 @@
      "read": 3,
      "repeated": 2,
      "unclear": 0
-    }
+    },
+    "usage": null
    }
   ],
   "last_30_days": {
@@ -219,6 +256,18 @@
    "not_done": 1,
    "outcome_unknown": 0,
    "sessions": 8,
+   "totals": [
+    {
+     "amount": 0.328,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "per_completed": 0.047,
+     "unit": "credits",
+     "unknown": 0
+    }
+   ],
    "verified": 3
   },
   "name": "acme/shop",
@@ -267,6 +316,18 @@
     "not_done": 0,
     "outcome_unknown": 0,
     "sessions": 2,
+    "totals": [
+     {
+      "amount": 0.082,
+      "basis": "exact",
+      "cached": null,
+      "input": null,
+      "output": null,
+      "per_completed": null,
+      "unit": "credits",
+      "unknown": 0
+     }
+    ],
     "verified": 2,
     "week": "2026-11-23"
    },
@@ -278,6 +339,18 @@
     "not_done": 1,
     "outcome_unknown": 0,
     "sessions": 6,
+    "totals": [
+     {
+      "amount": 0.246,
+      "basis": "exact",
+      "cached": null,
+      "input": null,
+      "output": null,
+      "per_completed": 0.049,
+      "unit": "credits",
+      "unknown": 0
+     }
+    ],
     "verified": 1,
     "week": "2026-11-30"
    }

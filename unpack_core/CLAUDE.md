@@ -19,7 +19,8 @@ Kiro log -> kiro_atif.py -> ATIF -> timeline.py -> Timeline -> checks/ -> Findin
 | `timeline.py` | `build_timeline`: the flat list of events that every check works on |
 | `shell.py` | Reads what a shell command did (files read or changed, tests run) from its text and output. Never runs anything. |
 | `schema.py` | Pydantic models: `Finding`, `Cost`, `SessionSummary` |
-| `usage.py` | The common format for usage, plan limits and harness names, described in [usage.md](usage.md). The server and website don't use it yet. |
+| `usage.py` | The common format for usage, plan limits and harness names, described in [usage.md](usage.md). The website doesn't show it yet. |
+| `harnesses.py` | The description of each harness: name, unit, limits and words |
 | `guidance.py` | How a steering or skill file loads, and why it can't |
 | `rules.py` | Splits steering files into rules and turns the checkable ones into tests |
 | `snapshot.py`, `workspace.py` | The repository's guidance, make targets and scripts at the time of the session |

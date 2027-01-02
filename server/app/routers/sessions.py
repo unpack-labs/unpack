@@ -17,6 +17,7 @@ from sqlalchemy.sql.elements import ColumnElement
 from unpack_core.checks import RELEASED
 from unpack_core.checks.skills import skill_use
 from unpack_core.guidance import DEFAULT_AGENTS
+from unpack_core.harnesses import HARNESSES
 from unpack_core.schema import found_by
 from unpack_core.timeline import Event, build_timeline
 from unpack_core.workspace import Workspace
@@ -24,6 +25,7 @@ from unpack_core.workspace import Workspace
 from ..analysis.ingest import counts, level_of, queue_grouping
 from ..analysis.retention import delete_sessions, delete_team
 from ..analysis.scope import about
+from ..analysis.usage import credits
 from ..config import settings
 from ..db import DB
 from ..deps import audit, not_found, own_session, personal_team, signed_in
@@ -58,6 +60,12 @@ async def me(user: User = Depends(signed_in), db: AsyncSession = DB) -> dict[str
         | {"daily_credits": settings.DAILY_CREDITS if user.daily_credits is None else user.daily_credits},
         "teams": [{"id": t.public_id, "name": t.name, "personal": t.personal_user_id is not None, "role": role} for t, role in teams],
     }
+
+
+@router.get("/api/harnesses")
+async def harnesses(user: User = Depends(signed_in)) -> list[dict[str, Any]]:
+    """How each harness is shown: its name, unit, limits and words."""
+    return [h.model_dump() for h in HARNESSES.values()]
 
 
 class SettingsIn(BaseModel):
@@ -110,7 +118,7 @@ def _row(s: Session, repo: Repo, team: Team) -> dict[str, Any]:
         "id": s.public_id, "title": _title(s), "agent": s.agent, "model": s.model,
         "repo": {"id": repo.public_id, "name": f"{repo.owner}/{repo.name}"}, "team": {"id": team.public_id, "name": team.name},
         "custom_agent": _agent(s),
-        "started_at": s.started_at, "outcome": s.outcome, "credits": s.credits, "turns": s.turns, "problems": s.problems,
+        "started_at": s.started_at, "outcome": s.outcome, "usage": s.usage, "credits": credits(s.usage), "turns": s.turns, "problems": s.problems,
         "run": {"kind": s.run_kind} | {k: str((s.run or {}).get(k) or "") for k in ("workflow", "step", "worktree", "tool")}
         | {k: (s.run or {}).get(k) for k in ("same_instructions", "right_after", "at_once")},
         "finished": s.finished, "imported": s.imported, "ai": s.ai, "capture_mode": s.capture_mode,
@@ -165,7 +173,7 @@ async def same_run(db: AsyncSession, row: Session) -> dict[str, Any]:
 
     def _short(s: Session) -> dict[str, Any]:
         return {"id": s.public_id, "title": _title(s), "step": str((s.run or {}).get("step") or ""),
-                "outcome": s.outcome, "credits": s.credits, "problems": s.problems}
+                "outcome": s.outcome, "usage": s.usage, "credits": credits(s.usage), "problems": s.problems}
 
     steps = (await db.execute(mine.where(Session.run_id.in_(ids)).order_by(Session.started_at, Session.id).limit(100))).scalars().all() if ids else []
     parent = (await db.execute(mine.where(Session.external_id == str(run["started_by"])))).scalar_one_or_none() if run.get("started_by") else None
@@ -194,7 +202,7 @@ def finding_json(r: SessionFinding, known: dict[str, dict[str, Any]], of: dict[s
     return {
         "id": r.public_id, "type": b["type"], "title": b["title"], "detail": b["detail"], "steps": b["steps"], "turn": b["turn"],
         "severity": b["severity"], "confidence": b["confidence"], "verdict": b["verdict"], "verdict_reason": b["verdict_reason"],
-        "cause": b["cause"], "of": of, "not_opened": b["data"].get("loaded") == "not_opened", "cost": b["cost"], "marked_wrong": r.marked_wrong, "experimental": b["check"] not in RELEASED,
+        "usage": r.usage, "cause": b["cause"], "of": of, "not_opened": b["data"].get("loaded") == "not_opened", "cost": b["cost"], "marked_wrong": r.marked_wrong, "experimental": b["check"] not in RELEASED,
         "found_by": found_by(b["type"], b["confidence"], b["check"]), "judged_by": "tier1" if b["confidence"] == "measured" and b["verdict"] != "not_reviewed" else None,
         "counts": counted, "repeated": known.get(r.group_key) if counted else None,
     }
@@ -229,7 +237,7 @@ async def _subagents(db: AsyncSession, row: Session, seen: list[dict[str, Any]])
         out.append({
             "id": s.public_id if s else None, "name": k.get("name") or str(((s.run or {}) if s else {}).get("step") or "subagent"),
             "task": k.get("task") or (str(s.summary.get("goal") or "") if s else ""), "result": k.get("result") or "", "went_well": k.get("went_well"),
-            "files": k.get("files") or (s.summary.get("files_changed", [])[:50] if s else []), "credits": s.credits if s else None, "outcome": s.outcome if s else None,
+            "files": k.get("files") or (s.summary.get("files_changed", [])[:50] if s else []), "usage": s.usage if s else None, "credits": credits(s.usage) if s else None, "outcome": s.outcome if s else None,
             "problems": s.problems if s else 0, "titles": list(dict.fromkeys(problems.get(s.id, [])))[:5] if s else [],
             "events": [] if s else k.get("events", []),
         })

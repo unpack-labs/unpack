@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     ISSUE_MIN_SESSIONS: int = Field(default=3, ge=1)
     ISSUE_MIN_SESSIONS_COSTLY: int = 2
     ISSUE_COSTLY_CREDITS: float = 1.0
+    ISSUE_COSTLY_TOKENS: float | None = Field(default=None, gt=0)  # the same for harnesses that count tokens. Unset: cost doesn't count
     GROUP_DELAY_SECONDS: int = 30  # wait for more uploads before grouping again
 
     # AI writes the suggested fixes. Everything else works without it.

@@ -29,6 +29,7 @@ and `compare.py` compares the sessions before and after.
 | `overview.py`, `underneath.py` | Tier 3: patterns in the repository, and causes behind one issue |
 | `fix.py` | One suggested change to a guidance file |
 | `compare.py` | Before and after a merged fix |
+| `usage.py` | Usage as it is stored and added up, each unit on its own |
 | `scope.py` | Which sessions and files belong to a repository |
 | `reanalyse.py`, `retention.py` | "Analyse again"; deleting old data |
 | `llm.py`, `local_ai.py` | AI through an API key, or through Kiro or Claude Code on localhost |

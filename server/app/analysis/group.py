@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from unpack_core.schema import Finding, found_by
 from unpack_core.shell import as_run
+from unpack_core.usage import TOKENS, Amount, Basis, Usage, usage_of_cost
 
 from ..config import settings
 from ..jobs.queue import enqueue
@@ -24,6 +25,7 @@ from .ingest import HABITS, group_key, level_of, target_of
 from .overview import queue_overview
 from .scope import full_name, guidance_of, local, root, touching
 from .underneath import only
+from .usage import combined_basis, costly_from, read, stored
 
 TITLES = {
     "rule_broken": "A written rule is not followed",
@@ -96,7 +98,7 @@ async def group_repo(db: AsyncSession, repo_id: int) -> list[int]:
     if repo is None:
         return []
     rows = (await db.execute(
-        select(SessionFinding.id.label("finding_id"), SessionFinding.group_key, SessionFinding.body, root.label("id"), Session.user_id, Session.started_at, Session.credits,
+        select(SessionFinding.id.label("finding_id"), SessionFinding.group_key, SessionFinding.body, root.label("id"), Session.user_id, Session.started_at, Session.usage,
                Session.guidance, Session.part_of)
         .join(Session, Session.id == SessionFinding.session_id)
         .where(SessionFinding.repo_id == repo_id, SessionFinding.marked_wrong.is_(False))
@@ -140,7 +142,7 @@ async def group_repo(db: AsyncSession, repo_id: int) -> list[int]:
                 known[key] = issue
             continue
         cost = _cost(items)
-        costly = cost is not None and cost >= settings.ISSUE_COSTLY_CREDITS
+        costly = cost is not None and any((limit := costly_from(a.unit)) is not None and a.amount >= limit for a in cost.amounts)
         enough = len(sessions) >= often if level != "problem" else (
             len(sessions) >= settings.ISSUE_MIN_SESSIONS or (len(sessions) >= settings.ISSUE_MIN_SESSIONS_COSTLY and costly))
         had = loaded[items[-1][0].data.get("file")] if items[-1][0].type == "loaded_unneeded" else 0
@@ -156,7 +158,7 @@ async def group_repo(db: AsyncSession, repo_id: int) -> list[int]:
         issue.title = TITLES.get(f.type, f.type.replace("_", " ").capitalize())
         issue.target = target_of(f)
         grew = len(sessions) > (issue.sessions or 0)
-        issue.sessions, issue.people, issue.credits = len(sessions), len({r.user_id for _, r in items}), cost
+        issue.sessions, issue.people, issue.usage = len(sessions), len({r.user_id for _, r in items}), stored(cost) if cost else None
         issue.level, issue.detail = level, _detail(items, total, len(everyone) - len(sessions)) | ({"loaded": had} if had else {})
         issue.under = only(issue.under, sessions)
         issue.first_seen, issue.last_seen = items[0][1].started_at, items[-1][1].started_at
@@ -181,7 +183,7 @@ async def group_repo(db: AsyncSession, repo_id: int) -> list[int]:
         if linked is None and issue.status in ("open", "gone"):
             await db.execute(delete(Issue).where(Issue.id == issue.id))
         else:
-            issue.sessions, issue.people, issue.credits, issue.under = 0, 0, None, None
+            issue.sessions, issue.people, issue.usage, issue.under = 0, 0, None, None
             issue.status = "gone" if issue.status == "open" else issue.status
     return want_fix
 
@@ -196,20 +198,24 @@ async def _loaded(db: AsyncSession, repo: Repo) -> Counter[str]:
     return out
 
 
-def _cost(items: list[Any]) -> float | None:
-    """Credits spent on the problem. Overlapping results in one session never add up to more than the session."""
-    per_session: dict[int, float] = defaultdict(float)
-    known = False
-    limits: dict[int, float | None] = {}
+def _cost(items: list[Any]) -> Usage | None:
+    """What was spent on the problem, in each unit on its own. Overlapping results in one session never add up to more than the session."""
+    per_session: dict[str, dict[int, float]] = defaultdict(lambda: defaultdict(float))
+    bases: dict[str, set[Basis]] = defaultdict(set)
+    limits: dict[tuple[int, str], float] = {}
     for f, r in items:
-        if limits.get(r.id) is None or (r.credits or 0) > limits[r.id]:  # a session costs more than each of its subagents
-            limits[r.id] = r.credits
-        if f.cost.credits is not None:
-            known = True
-            per_session[r.id] += f.cost.credits
-    if not known:
-        return None
-    return round(sum(min(c, limits[i]) if limits[i] is not None else c for i, c in per_session.items()), 4)
+        for a in read(r.usage).amounts:  # a session costs more than each of its subagents
+            if a.amount is not None:
+                limits[r.id, a.unit] = max(a.amount, limits.get((r.id, a.unit), 0))
+        for a in usage_of_cost(f.cost).amounts:
+            if a.amount is not None:
+                per_session[a.unit][r.id] += a.amount
+                bases[a.unit].add(a.basis)
+    amounts = []
+    for unit, by in sorted(per_session.items()):
+        spent = round(sum(min(c, limits.get((i, unit), c)) for i, c in by.items()), 4)
+        amounts.append(Amount(unit=unit, amount=int(spent) if unit == TOKENS else spent, basis=combined_basis(bases[unit])))
+    return Usage(amounts=tuple(amounts)) if amounts else None
 
 
 async def group_repo_job(payload: dict[str, Any]) -> None:

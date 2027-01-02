@@ -9,7 +9,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from unpack_core.schema import Cost, Finding, SessionSummary
+from unpack_core.harnesses import HARNESSES
+from unpack_core.schema import EXT, Cost, Finding, SessionSummary
+from unpack_core.strip import without_text
 from unpack_core.usage import (
     AccountAllowance,
     Amount,
@@ -126,3 +128,26 @@ def test_an_old_cost_keeps_what_its_figure_meant(old: str, now: str) -> None:
 def test_an_old_cost_without_a_figure_is_unknown_not_free() -> None:
     assert usage_of_cost(Cost()) == usage_of_credits(None) == Usage(amounts=(Amount(unit="credits"),))
     assert usage_of_credits(0).of("credits").amount == 0, "nothing spent is a figure"
+
+
+def test_an_upload_names_usage_only_where_there_is_one() -> None:
+    """A server from before the format refuses a field it doesn't know."""
+    assert "usage" not in Cost(credits=1).model_dump() and "usage" not in SessionSummary().model_dump()
+    usage = Usage(amounts=(Amount(unit="seeds", amount=2, basis="exact"),))
+    assert Cost.model_validate(Cost(usage=usage).model_dump()).usage == usage
+    assert SessionSummary.model_validate_json(SessionSummary(usage=usage).model_dump_json()).usage == usage
+    assert usage_of_cost(Cost(usage=usage, credits=9)) == usage, "its own usage counts"
+
+
+def test_the_harness_descriptions_are_those_of_the_page() -> None:
+    assert list(HARNESSES.values()) == [HarnessDescription.model_validate(e["harness"]) for e in EXAMPLES[:2]]
+
+
+def test_a_session_without_text_keeps_its_usage_and_nothing_else_under_that_name() -> None:
+    usage = {"amounts": [{"unit": "tokens", "amount": 12, "basis": "exact"}]}
+    head = {"type": "trajectory", "trajectory_id": "t", "trajectory": {"extensions": {EXT: {"usage": usage, "turns": [
+        {"turn": 0, "usage": usage}, {"turn": 1, "usage": {"amounts": [], "note": "secret words"}}]}}}}
+    kept = without_text(json.dumps(head))
+    ext = json.loads(kept)["trajectory"]["extensions"][EXT]
+    assert ext["usage"] == usage and ext["turns"][0]["usage"] == usage
+    assert "secret words" not in kept and "usage" not in ext["turns"][1]

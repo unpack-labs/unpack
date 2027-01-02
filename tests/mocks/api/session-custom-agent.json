@@ -42,6 +42,18 @@
     "title": "The same command failed 2 times with nothing changed in between",
     "turn": 1,
     "type": "repeated_failure",
+    "usage": {
+     "amounts": [
+      {
+       "amount": 0.02,
+       "basis": "exact",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "real_problem",
     "verdict_reason": "The rule forbids calling pytest directly, and it was called."
    },
@@ -70,6 +82,18 @@
     "title": "A rule was given to the agent and not followed",
     "turn": 1,
     "type": "rule_broken",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "real_problem",
     "verdict_reason": "The rule forbids calling pytest directly, and it was called."
    }
@@ -335,6 +359,18 @@
   "tool_calls": 4,
   "tools": [],
   "turns": 1,
+  "usage": {
+   "amounts": [
+    {
+     "amount": 0.041,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "unit": "credits"
+    }
+   ]
+  },
   "versions": {
    "checks": {
     "ends_with_failing_tests": 2,

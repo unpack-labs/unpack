@@ -19,6 +19,18 @@
      }
     ],
     "sessions": 3,
+    "totals": [
+     {
+      "amount": 0.123,
+      "basis": "exact",
+      "cached": null,
+      "input": null,
+      "output": null,
+      "per_completed": 0.041,
+      "unit": "credits",
+      "unknown": 0
+     }
+    ],
     "verified": 3,
     "with_problems": 3
    }
@@ -103,7 +115,8 @@
     "target": ".kiro/steering/team.md: Never edit files in `legacy/`.",
     "title": "A written rule is not followed",
     "type": "rule_broken",
-    "under": null
+    "under": null,
+    "usage": null
    }
   ],
   "last_30_days": {
@@ -114,6 +127,18 @@
    "not_done": 0,
    "outcome_unknown": 0,
    "sessions": 3,
+   "totals": [
+    {
+     "amount": 0.123,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "per_completed": 0.041,
+     "unit": "credits",
+     "unknown": 0
+    }
+   ],
    "verified": 3
   },
   "name": "acme/agent-hub",
@@ -136,6 +161,18 @@
     "not_done": 0,
     "outcome_unknown": 0,
     "sessions": 3,
+    "totals": [
+     {
+      "amount": 0.123,
+      "basis": "exact",
+      "cached": null,
+      "input": null,
+      "output": null,
+      "per_completed": 0.041,
+      "unit": "credits",
+      "unknown": 0
+     }
+    ],
     "verified": 3,
     "week": "2026-11-23"
    }

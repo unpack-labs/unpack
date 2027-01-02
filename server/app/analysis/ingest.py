@@ -50,6 +50,7 @@ from ..models import (
 from ..security import keyed_hash, new_id
 from ..storage.blobs import blobs
 from .scope import full_name, local, owner_of, strip
+from .usage import of_finding, of_session, stored
 
 
 class RepoIn(BaseModel):
@@ -322,7 +323,7 @@ async def store(db: AsyncSession, device: Device, external_id: str, up: Upload, 
     s = up.summary
     values = {
         "team_id": team.id, "repo_id": repo.id, "device_id": device.id, "revision": up.revision, "capture_mode": up.capture_mode,
-        "finished": up.finished, "imported": up.imported, "ai": up.ai, "summary": s.model_dump(), "outcome": s.outcome, "credits": s.credits,
+        "finished": up.finished, "imported": up.imported, "ai": up.ai, "summary": s.model_dump(), "outcome": s.outcome, "usage": stored(of_session(s, up.agent)),
         "turns": s.turns, "corrections": s.human_corrections, "tool_calls": s.tool_calls, "failed_calls": s.failed_tool_calls,
         "guidance": used, "versions": up.versions, "blob": blob, "updated_at": datetime.now(UTC), **figures,
     }
@@ -421,7 +422,7 @@ async def save_findings(db: AsyncSession, row: Session, findings: list[Finding])
         db.add(SessionFinding(
             repo_id=repo_id,
             public_id=new_id(), session_id=row.id, key=f.key, type=f.type, severity=f.severity, confidence=f.confidence, verdict=f.verdict,
-            credits=f.cost.credits, group_key=group_key(repo_id or 0, shown), body=f.model_dump(), marked_wrong=f.key in wrong,
+            usage=stored(of_finding(f.cost, row.agent)), group_key=group_key(repo_id or 0, shown), body=f.model_dump(), marked_wrong=f.key in wrong,
         ))
     row.problems = sum(counts(f) and f.key not in wrong for f in findings)
 

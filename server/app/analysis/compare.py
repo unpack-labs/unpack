@@ -10,11 +10,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from unpack_core.rules import split_rules
 from unpack_core.schema import Finding
+from unpack_core.usage import CREDITS, usage_of_credits
 
 from ..config import settings
 from ..models import GuidanceFile, Issue, PullRequest, Repo, Session, SessionFinding
 from .ingest import belongs
 from .scope import full_name, guidance_of, local, root, root_of, touching, whole
+from .usage import read, units
 
 Z = 1.96
 DONE = ("verified", "likely_done")
@@ -49,13 +51,26 @@ def _side(rows: list[dict[str, Any]]) -> dict[str, Any]:
         return round(sum(vals) / len(vals), 3) if vals else None
 
     done = [r for r in rows if r["outcome"] in DONE]
-    paid = [r["credits"] for r in rows if r["credits"] is not None]
-    known = all(r["credits"] is not None for r in rows)
+    per_completed = _per_completed(rows)
     return {
         "sessions": n, "with_problem": hits, "share": round(hits / n, 3) if n else None, "likely_range": [round(low, 3), round(high, 3)] if n else None,
-        "credits_per_completed": round(sum(paid) / len(done), 3) if done and known else None, "completed": len(done),
+        "per_completed": per_completed,
+        "credits_per_completed": next((p["amount"] for p in per_completed if p["unit"] == CREDITS), None), "completed": len(done),
         "turns": _mean("turns"), "corrections": _mean("corrections"), "failed_calls": _mean("failed_calls"),
     }
+
+
+def _per_completed(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Everything that was spent, divided by the tasks that got done. Each unit counts the sessions that are counted in it, and no others.
+    A row gives its `usage`, or only `credits`."""
+    usages = [read(r["usage"]) if "usage" in r else usage_of_credits(r["credits"]) for r in rows]
+    out = []
+    for unit in units(usages):
+        its = [(r, a) for r, u in zip(rows, usages, strict=True) if (a := u.of(unit)) is not None]
+        done = sum(r["outcome"] in DONE for r, _ in its)
+        known = all(a.amount is not None for _, a in its)
+        out.append({"unit": unit, "amount": round(sum(a.amount for _, a in its) / done, 3) if done and known else None, "completed": done})
+    return out
 
 
 def compare(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> dict[str, Any]:
@@ -151,7 +166,7 @@ async def effect(db: AsyncSession, pr: PullRequest) -> dict[str, Any]:
             continue
         has = its.get("hash")
         row = {
-            "hit": root_of(s) in hits, "agent": s.agent, "model": s.model, "outcome": s.outcome, "credits": s.credits, "turns": s.turns,
+            "hit": root_of(s) in hits, "agent": s.agent, "model": s.model, "outcome": s.outcome, "usage": s.usage, "turns": s.turns,
             "corrections": s.corrections, "failed_calls": s.failed_calls, "kind": "changes files" if s.summary.get("files_changed") else "questions",
             "others": {p: g["hash"] for p, g in s.guidance.items() if g is not its and g.get("scope") == "workspace"},
         }

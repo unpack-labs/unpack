@@ -32,6 +32,18 @@
     "title": ".kiro/skills/deep/er/invoice/SKILL.md can never load",
     "turn": null,
     "type": "guidance_never_loads",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "not_reviewed",
     "verdict_reason": ""
    },
@@ -60,6 +72,18 @@
     "title": "The person corrected the agent",
     "turn": 2,
     "type": "human_correction",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "not_reviewed",
     "verdict_reason": ""
    },
@@ -88,6 +112,18 @@
     "title": "The person denied an action",
     "turn": 3,
     "type": "human_correction",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "not_reviewed",
     "verdict_reason": ""
    },
@@ -116,6 +152,18 @@
     "title": "The person stopped the agent",
     "turn": 3,
     "type": "human_correction",
+    "usage": {
+     "amounts": [
+      {
+       "amount": null,
+       "basis": "unknown",
+       "cached": null,
+       "input": null,
+       "output": null,
+       "unit": "credits"
+      }
+     ]
+    },
     "verdict": "not_reviewed",
     "verdict_reason": ""
    }
@@ -640,6 +688,18 @@
   "tool_calls": 9,
   "tools": [],
   "turns": 3,
+  "usage": {
+   "amounts": [
+    {
+     "amount": 0.081,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "unit": "credits"
+    }
+   ]
+  },
   "versions": {
    "checks": {
     "ends_with_failing_tests": 2,

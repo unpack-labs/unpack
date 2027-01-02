@@ -195,6 +195,18 @@
   "tool_calls": 3,
   "tools": [],
   "turns": 1,
+  "usage": {
+   "amounts": [
+    {
+     "amount": 0.031,
+     "basis": "exact",
+     "cached": null,
+     "input": null,
+     "output": null,
+     "unit": "credits"
+    }
+   ]
+  },
   "versions": {
    "checks": {
     "ends_with_failing_tests": 2,

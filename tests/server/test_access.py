@@ -94,7 +94,7 @@ ADMIN = [
     ("GET", "/api/teams/{team_id}/log", None),
 ]
 SELF = [  # act only on the signed-in person's own data
-    ("GET", "/api/me", None), ("PATCH", "/api/me/settings", {}), ("DELETE", "/api/me?confirm=x", None), ("GET", "/api/me/export", None),
+    ("GET", "/api/me", None), ("PATCH", "/api/me/settings", {}), ("DELETE", "/api/me?confirm=x", None), ("GET", "/api/me/export", None), ("GET", "/api/harnesses", None),
     ("GET", "/api/sessions", None), ("GET", "/api/devices", None), ("GET", "/api/repos", None), ("GET", "/api/github", None), ("POST", "/api/teams", {"name": "X"}),
     ("POST", "/api/join", {"code": "nope"}), ("GET", "/api/device-requests/{code}", None),
     ("POST", "/api/device-requests/{code}", {"approve": True}), ("DELETE", "/api/teams/{team_id}/members/{login}", None),

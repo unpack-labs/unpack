@@ -43,18 +43,29 @@ export interface Me {
   settings: { ai_enabled: boolean; daily_credits: number; metadata_only: boolean; excluded_repos: string[] };
   teams: TeamRef[];
 }
+/** What something took, in the format of unpack_core/usage.md: one amount for each unit. */
+export interface Amount {
+  unit: string; amount: number | null; basis: "exact" | "estimate" | "at_most" | "unknown";
+  input: number | null; output: number | null; cached: number | null;
+}
+export interface Usage { amounts: Amount[] }
+export interface Harness {
+  id: string; name: string; unit: { id: string; one: string; many: string; decimals: number };
+  limits: ("amount_per_day" | "pause_at_percent")[]; words: { rule_file: string; rule_files: string };
+}
 export interface SessionRow {
   id: string; title: string; agent: string; model: string; repo: Ref; custom_agent: { name: string; repo: string } | null; team: Ref; started_at: string; outcome: Outcome;
   run: { kind: "person" | "workflow_step" | "subagent" | "automated" | "likely_program"; workflow: string; step: string; worktree: string; tool: string;
     same_instructions: number | null; right_after: number | null; at_once: number | null };
-  credits: number | null; turns: number; subagent_count?: number; problems: number; finished: boolean; imported: boolean; ai: string; capture_mode: string;
+  usage: Usage; credits: number | null; turns: number; subagent_count?: number; problems: number; finished: boolean; imported: boolean; ai: string; capture_mode: string;
 }
-export interface RunSession { id: string; title: string; step: string; outcome: Outcome; credits: number | null; problems: number }
+export interface RunSession { id: string; title: string; step: string; outcome: Outcome; usage: Usage; credits: number | null; problems: number }
 export type FoundBy = "check" | "tier1" | "tier2";
 export interface Finding {
   id: string; type: string; title: string; detail: string; steps: number[]; turn: number | null; severity: string;
   confidence: "measured" | "ai_review"; verdict: string; verdict_reason: string; cause: string;
   cost: { credits: number | null; tokens: number | null; basis: "exact" | "estimate" | "upper_limit" | "unknown" };
+  usage: Usage;
   found_by: FoundBy; judged_by: "tier1" | null; marked_wrong: boolean; experimental: boolean; counts: boolean;
   repeated: { id: string; sessions: number; has_fix: boolean } | null;
   of: Ref | null; not_opened: boolean; // the other repository that holds the file it is about; its rules were not given, because it wasn't opened
@@ -66,7 +77,7 @@ export interface Event {
 }
 /** Someone the agent sent off. `id`: it has a page of its own; without one its steps are in `events`. */
 export interface Subagent {
-  id: string | null; name: string; task: string; result: string; went_well: boolean | null; files: string[]; credits: number | null;
+  id: string | null; name: string; task: string; result: string; went_well: boolean | null; files: string[]; usage: Usage | null; credits: number | null;
   outcome: SessionRow["outcome"] | null; problems: number; titles: string[]; events: Event[];
 }
 export interface OtherRepo { id: string | null; name: string; changed: number; opened: boolean; agent: boolean }
@@ -86,11 +97,12 @@ export interface RepoRow { id: string; name: string; team: Ref & { personal: boo
 export interface Figures {
   sessions: number; completed: number; verified: number; not_done: number; outcome_unknown: number; credits: number | null;
   credits_unknown: number; credits_per_completed: number | null;
+  totals: (Amount & { unknown: number; per_completed: number | null })[]; // one for each unit, never added together
 }
 export interface Pull { id: string; url: string; number: number | null; state: "opening" | "open" | "closed" | "merged"; merged_at: string | null; path: string }
 export interface IssueRow {
   id: string; type: string; title: string; target: string; status: "open" | "ignored" | "wrong" | "fixed" | "gone"; sessions: number; people: number;
-  credits: number | null; first_seen: string; last_seen: string; recent: number; has_fix: boolean; pull: Pull | null;
+  usage: Usage | null; credits: number | null; first_seen: string; last_seen: string; recent: number; has_fix: boolean; pull: Pull | null;
   level: "problem" | "habit" | "maybe";
   detail: { of: number; found_by: Partial<Record<FoundBy, number>>; confirmed: number; more: number; mostly: { what: string; sessions: number }[]; loaded?: number } | null;
   under: { read: number; repeated: number; once: number; unclear: number; groups: { title: string; sessions: number }[] } | null;
@@ -107,7 +119,7 @@ export interface RepoDetail {
   tools: { name: string; available: number; used: number; calls: number; failed: number }[];
 }
 export interface Side {
-  sessions: number; with_problem: number; completed: number; credits_per_completed: number | null; turns: number | null; corrections: number | null; failed_calls: number | null;
+  sessions: number; with_problem: number; completed: number; credits_per_completed: number | null; per_completed: { unit: string; amount: number | null; completed: number }[]; turns: number | null; corrections: number | null; failed_calls: number | null;
 }
 export interface Effect {
   result: "fixed" | "improved" | "got_worse" | "still_happens" | "not_enough_data"; before: Side; after: Side; notes: string[]; change: [number, number] | null;
@@ -120,7 +132,7 @@ export interface IssueDetail extends Omit<IssueRow, "under"> {
   under: Underneath | null; compares: boolean;
   repo: Ref; causes: { cause: string; sessions: number }[]; fix: Fix | null; ai: string | null; needed: number; github_app: boolean; on_github: boolean; can_connect: boolean;
   evidence: { at: string; title: string; detail: string; review: string; found_by: FoundBy; session: string | null; yours: boolean;
-    credits: number | null; basis: string; model: string; worked_in: string | null; agent: string }[];
+    usage: Usage; credits: number | null; basis: string; model: string; worked_in: string | null; agent: string }[];
   pulls: (Pull & { effect: Effect | null })[];
 }
 export interface GitHubStatus {
@@ -135,6 +147,7 @@ export interface Team {
 }
 export interface Device {
   id: string; name: string; os: string; cli_version: string | null; last_seen: string | null; added: string; removed: string | null;
+  usage: Record<string, Usage> | null; // by day
   credits: Record<string, number> | null;
   removed_why: string | null; team: (Ref & { personal: boolean }) | null;
 }
