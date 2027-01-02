@@ -2,6 +2,10 @@
 
 What changed for people who use Unpack. For everything else, see the [commits](https://github.com/unpack-labs/unpack/commits/main).
 
+## Unreleased
+
+- Unpack is open source under Apache-2.0, for the server and the website too. Before, they were under AGPL-3.0-only, and the CLI was already Apache-2.0.
+
 ## 0.6.0
 
 - Finds skills that the agent should have used: by their description and commands, and with the AI review, no longer by their name alone.

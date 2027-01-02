@@ -3,7 +3,7 @@
 Bug reports and pull requests are welcome. Please keep to the [code of conduct](CODE_OF_CONDUCT.md). For a larger change, open an issue first. [CLAUDE.md](CLAUDE.md) shows the layout and commands, and [AGENTS.md](AGENTS.md) has the rules, for coding agents
 and people alike. Each main folder has both files too.
 
-By sending a change you agree that it is published under the licence of the files it touches, see [LICENSING.md](LICENSING.md).
+By sending a change you agree that it is published under Apache-2.0, see [LICENSING.md](LICENSING.md).
 
 ## Run your changes
 

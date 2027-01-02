@@ -32,8 +32,7 @@ More: [docs/how-it-works.md](docs/how-it-works.md).
 Dependencies point one way: `cli/` and `server/` import `unpack_core/`, which imports neither. The one exception is `server/app/analysis/local_ai.py`,
 which uses the CLI's Kiro client on a server that runs on localhost. `web/` talks to the server only over HTTP.
 
-`install.sh` and `uninstall.sh` in the root install and remove everything. `cli/`, `unpack_core/` and `packaging/` are Apache-2.0, the rest is
-AGPL-3.0-only ([LICENSING.md](LICENSING.md)).
+`install.sh` and `uninstall.sh` in the root install and remove everything. The whole repository is Apache-2.0 ([LICENSING.md](LICENSING.md)).
 
 ## Commands
 

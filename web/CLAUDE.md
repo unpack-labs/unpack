@@ -1,7 +1,7 @@
 # web
 
 The website: React 19, Vite, TypeScript and TanStack Query. No router, state or component library; `lucide-react` has the icons. The server serves the
-built files. AGPL-3.0-only.
+built files. Apache-2.0.
 
 ## Layout
 

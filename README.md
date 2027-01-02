@@ -3,7 +3,7 @@
 **Find what goes wrong in your AI coding sessions, and fix it for good.**
 
 [![CI](https://github.com/unpack-labs/unpack/actions/workflows/ci.yml/badge.svg)](https://github.com/unpack-labs/unpack/actions/workflows/ci.yml)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776AB)](pyproject.toml)
 [![TypeScript](https://img.shields.io/badge/website-TypeScript-3178C6)](web/)
 
@@ -145,4 +145,4 @@ Bug reports, ideas and pull requests are welcome: start with [CONTRIBUTING.md](C
 
 ## License
 
-Unpack is distributed under [AGPL-3.0-only](LICENSE). For Apache-2.0 exceptions, see [LICENSING.md](LICENSING.md).
+Unpack is distributed under [Apache-2.0](LICENSE). [LICENSING.md](LICENSING.md) says in short what that allows.
